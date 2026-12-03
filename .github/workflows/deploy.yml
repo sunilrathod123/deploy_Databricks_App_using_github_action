@@ -1,0 +1,64 @@
+
+name: Deploy Veeva Quality Assistant
+
+on:
+  workflow_dispatch:
+
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy Databricks App
+    runs-on: ubuntu-latest
+
+    environment: prod
+
+    env:
+      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST_PROD }}
+      DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN_PROD }}
+      TARGET: prod
+
+    steps:
+
+      # 1. Checkout code
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      # 2. Install Databricks CLI
+      - name: Install Databricks CLI
+        uses: databricks/setup-cli@main
+
+      # 3. Install jq
+      - name: Install jq
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y jq
+
+      # 4. Verify authentication
+      - name: Verify Databricks Authentication
+        run: |
+          databricks current-user me
+
+      # 5. Validate Asset Bundle
+      - name: Validate Asset Bundle
+        run: |
+          databricks bundle validate -t prod
+
+      # 6. Deploy and start application
+      - name: Deploy Veeva Quality Assistant
+        run: |
+          chmod +x deploy.sh
+          ./deploy.sh
+
+      # 7. Deployment summary
+      - name: Deployment Summary
+        if: success()
+        run: |
+          echo "Veeva Quality Assistant deployed successfully!"
+          echo "Environment: PROD"
+          echo "Application: veeva-quality-assistant-prod"
