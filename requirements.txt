@@ -1,0 +1,14 @@
+streamlit
+databricks-ai-search
+databricks-sdk
+databricks-sql-connector
+sentence-transformers
+torch
+pandas
+streamlit
+pandas
+databricks-sql-connector
+databricks-sdk
+databricks-ai-search
+sentence-transformers
+langgraph

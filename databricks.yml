@@ -1,0 +1,42 @@
+bundle:
+  name: veeva_quality_assistant
+
+# Variables used by the bundle
+variables:
+  warehouse_id:
+    description: "Existing Databricks SQL Warehouse ID"
+
+resources:
+  apps:
+    veeva_app:
+      name: veeva-quality-assistant-${bundle.target}
+      description: Veeva Quality Assistant
+      source_code_path: .
+
+      # Users allowed to access the app
+      permissions:
+        - level: CAN_USE
+          user_name: sunilrathodm3@gmail.com
+
+      # Resources required by the app
+      resources:
+        - name: sql-warehouse
+          sql_warehouse:
+            id: ${var.warehouse_id}
+            permission: CAN_USE
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      host: https://dbc-570cce96-0405.cloud.databricks.com
+    variables:
+      warehouse_id: "ad6021fb5e2431cb"
+
+  prod:
+    mode: production
+    workspace:
+      host: https://dbc-570cce96-0405.cloud.databricks.com
+    variables:
+      warehouse_id: "ad6021fb5e2431cb"
