@@ -12,9 +12,53 @@ permissions:
   contents: read
 
 jobs:
-  deploy:
-    name: Deploy Databricks App
+
+  # ==========================================
+  # JOB 1: DEV DEPLOYMENT
+  # ==========================================
+  deploy-dev:
+    name: Deploy DEV App
     runs-on: ubuntu-latest
+    environment: dev
+
+    env:
+      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST_DEV }}
+      DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN_DEV }}
+      TARGET: dev
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Install Databricks CLI
+        uses: databricks/setup-cli@main
+
+      - name: Install jq
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y jq
+
+      - name: Verify Databricks Authentication
+        run: |
+          databricks current-user me
+
+      - name: Validate DEV Bundle
+        run: |
+          databricks bundle validate -t dev
+
+      - name: Deploy and Start DEV App
+        run: |
+          chmod +x deploy.sh
+          ./deploy.sh
+
+  # ==========================================
+  # JOB 2: PROD DEPLOYMENT
+  # ==========================================
+  deploy-prod:
+    name: Deploy PROD App
+    runs-on: ubuntu-latest
+
+    needs: deploy-dev
 
     environment: prod
 
@@ -24,41 +68,33 @@ jobs:
       TARGET: prod
 
     steps:
-
-      # 1. Checkout code
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      # 2. Install Databricks CLI
       - name: Install Databricks CLI
         uses: databricks/setup-cli@main
 
-      # 3. Install jq
       - name: Install jq
         run: |
           sudo apt-get update
           sudo apt-get install -y jq
 
-      # 4. Verify authentication
       - name: Verify Databricks Authentication
         run: |
           databricks current-user me
 
-      # 5. Validate Asset Bundle
-      - name: Validate Asset Bundle
+      - name: Validate PROD Bundle
         run: |
           databricks bundle validate -t prod
 
-      # 6. Deploy and start application
-      - name: Deploy Veeva Quality Assistant
+      - name: Deploy and Start PROD App
         run: |
           chmod +x deploy.sh
           ./deploy.sh
 
-      # 7. Deployment summary
       - name: Deployment Summary
         if: success()
         run: |
-          echo "Veeva Quality Assistant deployed successfully!"
-          echo "Environment: PROD"
-          echo "Application: veeva-quality-assistant-prod"
+          echo "DEV and PROD deployments completed successfully!"
+          echo "DEV: veeva-quality-assistant-dev"
+          echo "PROD: veeva-quality-assistant-prod"
